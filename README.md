@@ -153,6 +153,7 @@ curl "http://ubersdr-cyd.local/notify?msg=hello"
   - **Weather** — local terrestrial conditions (description, temperature, humidity, pressure, wind) from the instance's location.
   - **Antenna** — live antenna-switch state (active port label or GROUNDED) and a rotator compass dial with azimuth + 16-point bearing. Only shown when the server reports an enabled antenna switch or a connected rotator.
   - **Ranking** — PSKReporter spots/DXCC rank, WSPR Live rank (24h / today / yesterday) and RBN skimmer rank, laid out in 1–3 columns depending on which sources report data.
+  - **SDR Frontend** — front-end sample rate with the usable RF span it implies, RF AGC state, RF gain and attenuation, plus the live IF level in dBFS (with a full-scale bar) and the equivalent antenna-port power in dBm. Only shown when the server exposes `/api/frontend-status`.
   - **GPSDO** — GPS-disciplined oscillator status: PLL/GPS lock indicators, fix mode, satellites used, HDOP, altitude and UTC time from the GPS receiver. Only shown when the server reports a GPSDO.
   - **Health** — per-component monitor-health grid (page 0: overall status banner + colour-coded dot grid; pages 1+: one detail page per unhealthy component listing its issue strings). Only shown when the server reports health data.
 
@@ -239,6 +240,7 @@ The overview slideshow polls these endpoints round-robin, one every 2 s (~20 s f
 | `GET /api/noisefloor/fft?band=…` | none | per-band spectrum charts (one band per cycle) |
 | `GET /api/spaceweather` | none | K/A index + solar flux |
 | `GET /api/weather` | none | terrestrial weather |
+| `GET /api/frontend-status` | none | SDR front-end sample rate, RF gain/atten, IF level |
 | `GET /admin/psk-rank` | `X-Admin-Password` | PSKReporter spots + DXCC rank |
 | `GET /admin/wspr-rank` | `X-Admin-Password` | WSPR Live rank |
 | `GET /admin/rbn-data` | `X-Admin-Password` | RBN skimmer rank |
@@ -279,6 +281,7 @@ ubersdr_cyd/
 │   ├── slide_antenna.{h,cpp}       # Antenna-switch + rotator compass slide
 │   ├── slide_spectrum.{h,cpp}      # Per-band FFT mini-chart grid (paged)
 │   ├── slide_ranking.{h,cpp}       # PSKReporter / WSPR / RBN ranking slide
+│   ├── slide_frontend.{h,cpp}      # SDR front-end gain stages + IF level slide
 │   ├── slide_gpsdo.{h,cpp}         # GPSDO lock + GPS fix status slide
 │   ├── slide_health.{h,cpp}        # Monitor-health dot grid + detail pages slide
 │   ├── status_led.{h,cpp}          # Onboard RGB LED health-status indicator

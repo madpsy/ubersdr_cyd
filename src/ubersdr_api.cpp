@@ -48,6 +48,7 @@ enum PollStep : uint8_t {
   kStepRbnRank,           // /admin/rbn-data        → RBN skimmer rank
   kStepGpsdo,             // /admin/gpsdo-health    → GPSDO lock + GPS fix status
   kStepHealth,            // /admin/monitor-health  → per-component health grid
+  kStepFrontend,          // /api/frontend-status   → sample rate, RF gain, IF level
   kNumSteps
 };
 
@@ -1082,6 +1083,47 @@ void pollHealth() {
   g_work.lastSuccessMs = millis();
 }
 
+// ── SDR front-end status (/api/frontend-status) ──────────────────────────────
+// Public endpoint.  Reports the receiver's sample rate, RF gain-stage settings
+// and the current IF level.  Only the fields shown on the FRONTEND slide are
+// kept; the endpoint carries considerably more (FFT sizing, overrange counts).
+void pollFrontend() {
+  String body;
+  const int code = httpGet("/api/frontend-status", false, body);
+  if (code != 200) {
+    // 404 = server predates the endpoint; clear the flag so the slide is hidden.
+    if (code == 404) g_work.feValid = false;
+    debugLogf("frontend-status: HTTP %d", code);
+    return;
+  }
+
+  JsonDocument doc;
+  const DeserializationError err = deserializeJson(doc, body);
+  if (err) {
+    debugLogf("frontend-status: JSON err %s", err.c_str());
+    return;
+  }
+
+  g_work.feIsReal        = doc["fe_is_real"]      | false;
+  g_work.feSampRateHz    = doc["input_samprate"]  | (uint32_t)0;
+  g_work.feRfAgc         = (doc["rf_agc"]         | 0) != 0;
+  g_work.feRfGain        = doc["rf_gain"]         | 0.0f;
+  g_work.feRfAtten       = doc["rf_atten"]        | 0.0f;
+  g_work.feIfPower       = doc["if_power"]        | 0.0f;
+  g_work.feInputPowerDbm = doc["input_power_dbm"] | 0.0f;
+
+  // Without a sample rate the slide has nothing meaningful to show.
+  g_work.feValid = (g_work.feSampRateHz > 0);
+
+  debugLogf("frontend-status: fs=%lu real=%d agc=%d gain=%.1f atten=%.1f if=%.1fdBFS in=%.1fdBm",
+            (unsigned long)g_work.feSampRateHz,
+            g_work.feIsReal ? 1 : 0,
+            g_work.feRfAgc ? 1 : 0,
+            g_work.feRfGain, g_work.feRfAtten,
+            g_work.feIfPower, g_work.feInputPowerDbm);
+  g_work.lastSuccessMs = millis();
+}
+
 void runStep(uint8_t step) {
   switch (step) {
     case kStepDescription: pollDescription(); break;
@@ -1096,6 +1138,7 @@ void runStep(uint8_t step) {
     case kStepRbnRank:     pollRbnRank();     break;
     case kStepGpsdo:       pollGpsdo();       break;
     case kStepHealth:      pollHealth();      break;
+    case kStepFrontend:    pollFrontend();    break;
     default: break;
   }
 }

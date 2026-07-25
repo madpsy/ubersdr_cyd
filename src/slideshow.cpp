@@ -7,6 +7,7 @@
 #include "slide_antenna.h"
 #include "slide_base.h"
 #include "slide_bands.h"
+#include "slide_frontend.h"
 #include "slide_gpsdo.h"
 #include "slide_health.h"
 #include "slide_load.h"
@@ -29,6 +30,7 @@ WeatherSlide      s_weather;
 AntennaSlide      s_antenna;
 SpectrumSlide     s_spectrum;
 RankingSlide      s_ranking;
+FrontendSlide     s_frontend;
 GpsdoSlide        s_gpsdo;
 HealthSlide       s_health;
 
@@ -41,6 +43,7 @@ Slide* const kSlides[] = {
   &s_space,
   &s_weather,
   &s_antenna,
+  &s_frontend,
   &s_gpsdo,
   &s_health,
 };

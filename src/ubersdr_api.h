@@ -17,6 +17,7 @@
 //   GET /api/noisefloor/fft?band=…  (public)           — per-band spectrum charts
 //   GET /api/spaceweather           (public)           — K/A index, solar flux
 //   GET /api/weather                (public)           — terrestrial weather
+//   GET /api/frontend-status        (public)           — SDR front-end gain + level
 //   GET /admin/psk-rank             (X-Admin-Password) — PSKReporter rank
 //   GET /admin/wspr-rank            (X-Admin-Password) — WSPR Live rank
 //   GET /admin/rbn-data             (X-Admin-Password) — RBN skimmer rank
@@ -194,6 +195,16 @@ struct UberSDRSnapshot {
   float    gpsdoHdop;
   float    gpsdoAltitudeM;
   String   gpsdoUtc;           // ISO-8601 datetime from GPS, e.g. "2026-07-18T11:36:05Z"
+
+  // ── SDR front end (/api/frontend-status) ──
+  bool     feValid;
+  bool     feIsReal;          // true = real-sampling front end (usable BW = Fs/2)
+  uint32_t feSampRateHz;      // input_samprate, e.g. 64800000
+  bool     feRfAgc;           // rf_agc != 0
+  float    feRfGain;          // rf_gain in dB
+  float    feRfAtten;         // rf_atten in dB
+  float    feIfPower;         // if_power in dBFS
+  float    feInputPowerDbm;   // input_power_dbm at the antenna port
 
   // ── Monitor health (/admin/monitor-health) ──
   bool       healthValid;
