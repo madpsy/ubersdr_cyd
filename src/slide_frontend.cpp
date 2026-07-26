@@ -13,11 +13,11 @@ constexpr float kIfPowerMaxDbfs = 0.0f;
 
 // IF level colouring (dBFS, always negative):
 //   >= -10        orange — approaching full scale, clipping risk
-//   -30 .. -10    green  — healthy operating window
-//   <  -30        yellow — weak input, front end under-driven
+//   -45 .. -10    green  — healthy operating window
+//   <  -45        yellow — weak input, front end under-driven
 uint16_t ifPowerColor(float dbfs) {
   if (dbfs >= -10.0f) return kColWarn;
-  if (dbfs >= -30.0f) return kColGood;
+  if (dbfs >= -45.0f) return kColGood;
   return kColLevelLow;
 }
 
