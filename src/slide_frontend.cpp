@@ -12,11 +12,12 @@ constexpr float kIfPowerMinDbfs = -50.0f;
 constexpr float kIfPowerMaxDbfs = 0.0f;
 
 // IF level colouring (dBFS, always negative):
-//   >= -10        orange — approaching full scale, clipping risk
-//   -45 .. -10    green  — healthy operating window
+//   >= -6         orange — approaching full scale, clipping risk
+//   -45 .. -6     green  — healthy operating window
 //   <  -45        yellow — weak input, front end under-driven
+// (as UberSDR's own IF power check, admin.go ifPowerHotDBFS)
 uint16_t ifPowerColor(float dbfs) {
-  if (dbfs >= -10.0f) return kColWarn;
+  if (dbfs >= -6.0f) return kColWarn;
   if (dbfs >= -45.0f) return kColGood;
   return kColLevelLow;
 }
